@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {View, Image, TextInput, TouchableOpacity, Text, StyleSheet, ImageBackground,} from 'react-native';
+import { Picker } from '@react-native-picker/picker';
 
 export default function TelaCadastro() {
     const [nome, setNome] = useState('');
@@ -8,9 +9,35 @@ export default function TelaCadastro() {
     const [senha, setSenha] = useState('');
 
 
+    function cadastrar() {
+        fetch("http://10.92.3.168:5000/cadastro", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                nome: nome,
+                email: email,
+                cargo: cargo,
+                senha: senha
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Resposta da API:", data);
+                alert("Cadastro realizado com sucesso!");
+            })
+            .catch(error => {
+                console.error("Erro no cadastro:", error);
+                alert("Erro ao cadastrar. Sua senha deve ter pelomenos 8 digitos e 1 caractere especial.");
+            });
+    }
+
     return (
         <ImageBackground source={require("../assets/CarroPreto.png")} style={styles.container}>
             <View style={styles.bg}>
+                <Text style={styles.titulo}>Cadastre-se</Text>
+
                 <TextInput
                     style={styles.input}
                     placeholder="Nome"
@@ -28,13 +55,15 @@ export default function TelaCadastro() {
                     autoCapitalize="none"
                 />
 
-                <TextInput
+                <Picker
+                    selectedValue={cargo}
+                    onValueChange={(itemValue) => setCargo(itemValue)}
                     style={styles.input}
-                    placeholder="cargo"
-                    placeholderTextColor="#888"
-                    value={cargo}
-                    onChangeText={setCargo}
-                />
+                >
+                    <Picker.Item label="Selecione um cargo" value="" />
+                    <Picker.Item label="Cliente" value="Cliente" />
+                    <Picker.Item label="Vendedor" value="Vendedor" />
+                </Picker>
 
                 <TextInput
                     style={styles.input}
@@ -43,13 +72,19 @@ export default function TelaCadastro() {
                     value={senha}
                     onChangeText={setSenha}
                     secureTextEntry={true}
+                />
 
-                    />
-                <Text style={styles.politica}>Ao  continuar você concorda com nossos Termos de Política e Privacidade</Text>
-                <TouchableOpacity style={styles.btn}>
+                <Text style={styles.politica}>
+                    Ao continuar você concorda com nossos Termos de Política e Privacidade
+                </Text>
+
+                {/* 👉 Aqui você chama a função no botão */}
+                <TouchableOpacity style={styles.btn} onPress={cadastrar}>
                     <Text style={styles.btnTexto}>Cadastrar</Text>
                 </TouchableOpacity>
             </View>
+
+            <Image source={require ("../assets/LogoAutoPrime.png")} style={styles.image} />
         </ImageBackground>
     );
 }
@@ -70,7 +105,7 @@ const styles = StyleSheet.create({
     },
     input: {
         width: '90%',
-        backgroundColor: '#666666',
+        backgroundColor: '#FFFFFF',
         color: '#666666',
         borderRadius: 30,
         padding: 15,
@@ -86,14 +121,14 @@ const styles = StyleSheet.create({
         marginTop: 16,
     },
     btnTexto: {
-        color: '#666666',
+        color: '#fff',
         fontSize: 18,
         fontWeight: 'bold',
     },
 
     bg: {
         width: '90%',
-        backgroundColor: '#666666',
+        backgroundColor: '#EAEAEA',
         borderRadius: 24,
         paddingVertical: 30,
         paddingHorizontal: 20,
@@ -102,8 +137,16 @@ const styles = StyleSheet.create({
     },
     politica: {
         textAlign: 'center',
-        color: '#666666',   
+        color: 'black',
         marginVertical: 10,
+    },
+    titulo: {
+        fontSize: 20,
     }
 
+
 });
+
+
+
+
